@@ -1,0 +1,67 @@
+
+SYNTEZA SYGNAŁÓW Z WYKORZYSTANIEM IFFT
+
+Oznaczenie [EX] sugeruje w tym miejscu ćwiczenie do wykonania przez studentów.
+Oznaczenie [FIG] sugeruje w tym miejscu wykres(y) pokazywany studentom wraz z kodem go generującym.
+
+1. Przypomnienie właściwości DFT:
+    a) Pokazać klasyczne wzory na DFT i IDFT. 
+	b) Pokazać, że w tych wzorach siedzi suma funkcji wykładniczych e**(1j*omega*t).
+    c) Przypomnieć podstawowe relacje wiążące:
+	   N - długość wektora wyrażona w próbkach,
+	   fs - częstotliwość próbkowania [Hz],
+	   Ts - okres próbkowania [s],
+	   T - długość trwania sygnału w dziedzinie czasu [s] (nie jestem pewien czy oznaczenie dobre),
+	   df - rozdzielczość częstotliwości [Hz],
+    d) Powyższe relacje zobrazować liczbowo na dwóch przykładach, reprezentatywnych dla  obszarów (AUDIO i RADIO):
+	      AUDIO: fs = 48 kHz jako popularnej częstotliwości próbkowania w konsumenckich aplikacjach AUDIO,
+	      RADIO: fs = 30.72 MHz jako popularnej w przetwarzaniu baseband w systemie LTE dla kanału radiowego o szerokości 20 MHz (reprezentacyjny przykład z obszaru RADIO).
+	[EX] Dla obydwu wartości fs i N=2048 (wartość stosowana w LTE 20 MHz) wyliczyć wartości parametrów Ts, T, df.
+	   
+2. Przypomnieć, jak się obsługuje FFT, w szczególności:
+    a) O ile DFT nie nakłada restrykcji na N (tj. N może być dowolną liczbą naturalną), to już algorytm FFT wymaga, aby N było całkowitą potęgą dwójki.
+    b) Sposób mapowania numerów binów na częstotliwości (i odwrotnie). 
+    c) Przypomnieć o wykorzystaniu funkcji fftshift().
+	Przyzwoite wyjaśnienie obrazkowe do fftshift(): 
+	https://pysdr.org/content/frequency_domain.html#fft-in-python
+
+UWAGA: Punkty 1 i 2 być może zostaną zrealizowane na ćwiczeniach przez ML - trzeba będzie zweryfikować punkt startu, aby nie było zbyt dużej powtórki albo dziury.
+
+
+
+3. Przykład z generowaniem jednego sinusa:
+    a) Sinus o najniższej możliwej częstotliwości (dokładnie jeden okres zmieszczony w wektorze wynikowym), w dwóch wariantach: 
+       - [FIG] najpierw ustawiamy dokładnie jeden współczynnik w wektorze równy 1 i pokazujemy, że w wyniku dostaliśmy sinusoidę zespoloną,
+	   - [FIG] w drugim kroku dodajemy drugi współczynnik o identycznej amplitudzie i odpowiedniej fazie, leżący dokładnie na częstotliwości ujemnej - pokazujemy, że tym razem uzyskaliśmy sinus rzeczywisty (składowa urojona równa zero).
+    b) [EX] Poprosić studentów o wygenerowanie sinusa o częstotliwości xxxx.
+	c) [FIG] Wprowadzamy przesunięcie fazy do generowanego jednego sinusa. Przesunięcie fazy zadajemy kolejno na dwa sposoby i obserwujemy rezultaty na wykresach w dziedzinie czasu:
+	    - jako przesunięcie wyrażone w stopniach (intuicyjnie łatwe dla wszystkich),
+		- jako liczbę zespoloną o module 1 i fazach rozłożonych w krokach co np. 45 stopni:
+		     - {tu wynotować kolejne liczby zespolone}
+		Komentarz dla studentów: wyjaśnić, że to drugie podejście jest wygodne w modulatorach, gdyż pozwala nanosić bity danych na generowany sygnał (tj. modulować). Można pokazać np. koło konstelacji 8PSK z mapowaniem bity vs. liczba zespolona, które przed chwilą sobie testowaliśmy. Wrócimy do tego wątku za chwilę.
+		Przykładowe mapowanie bitów na konstelację: https://dsp.stackexchange.com/questions/95222/bit-mapping-for-8psk
+	
+4. Przykład z generowaniem sygnału złożonego (AUDIO).
+	a) [EX] Poprosić studentów o wygenerowanie sygnału aproksymującego wskazany kształt, np. prostokąt, trójkąt, piła, itp. Alternatywnie: w uproszczony sposób zasymulować brzmienie wybranego instrumentu muzycznego (ale tu trzeba by wskazać jakiś łatwy przykład z proponowaną zawartością widmową - TBD).
+	b) [FIG] Pokazać, że generowany sygnał zachowuje ciągłość fazy na krańcach wygenerowanego wektora, tj. że można zrobić konkatenację kolejnych kilku wektorów wynikowych i uzyskany sygnał będzie ciągły. 
+    c) [EX] Poprosić studentów o wygenerowanie prostej melodii tą techniką (kilka nut) - czyli dla kolejnych wektorów (lub ich grup w przypadku stosowania konkatenacji) generujemy inne częstotliwości adekwatnie do wymaganej w danym momencie nuty.
+	
+5. Przykład z generowaniem sygnału złożonego (RADIO).
+    a) [EX] Prosty modulator OFDM:
+       1. Na 10 sąsiednich podnośnych zakodować następujący ciąg bitów: 
+              111|110|010|011|001|000|100|101|111|110
+	       (po prawdzie ta sekwencja mogłaby być dowolna, ale powyższa układa się na konstelacji w kolejne punkty, co ułatwi ewentualne debugowanie),
+	   2. Wygenerować sygnał w dziedzinie czasu przy użyciu IFFT (zaobserwować wynikowy sygnał na wykresie),
+	   3. Przeprowadzić operację demodulacji przy użyciu FFT. Wypisać na konsoli zespolone amplitudy na podnośnych, które wykorzystano do zakodowania sekwencji binarnych. 
+	   4. Zaznaczyć uzyskane wartości na płaszczyźnie zespolonej jako kropki. 
+	b) [EX] (jeśli starczy czasu)
+	   Do sygnału uzyskanego w pkt 2 w poprzednim ćwiczeniu (czyli do sygnału w postaci w dziedzinie czasu) dodać szum biały o poziomie wyraźnie mniejszym niż poziom sygnału użytecznego, ale takim, aby był zauważalny na wykresie. Powtórzyć operację demodulacji. Co się stało z wartościami uzyskanymi po FFT? 
+	c) [EX] Powtórzyć ćwiczenie 5b w pętli wiele razy, np. 100. Zaznaczyć na wspólnym wykresie na płaszczyźnie zespolonej wartości punktów po demodulacji. Jak wygląda wykres? Przy właściwie dobranym poziomie szumów punkty konstelacji powinny być wyraźnie rozróżnialne, ale w miejsce wyraźnych kropek powinniśmy uzyskać chmury punktów ułożone symetrycznie wokół punktów idealnych.
+	
+6. Kolejne inspiracje:
+   https://photosounder.com/examples.php
+   - tu jest mnóstwo przykładów... można coś z nich zaaplikować do ćwiczeń - nie mam jeszcze sprecyzowanego zdania. 
+   Przykładowe zastosowanie tej techniki w emisjach radiowych na falach krótkich (jako ciekawostka):
+   https://www.youtube.com/watch?v=pM97pUfOBJ8
+   https://youtu.be/z3fgJCJ_daE?si=i-Cje5Q4M4lTjSfL&t=324
+   
